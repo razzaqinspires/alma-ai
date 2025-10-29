@@ -1,0 +1,37 @@
+{
+  "name": "alma-ai-core",
+  "version": "0.1.0",
+  "description": "ALMA AI - Adaptive Learning Modular Agent Core Framework",
+  "main": "alma-core.js",
+  "type": "module",
+  "scripts": {
+    "start": "node example.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "ai",
+    "agi",
+    "llm",
+    "gemini",
+    "groq",
+    "chatgpt",
+    "fallback",
+    "framework"
+  ],
+  "author": "Dr. Arifi Razzaq & Gemini (via alma AI persona)",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.11.3",
+    "chokidar": "^3.6.0"
+  },
+  "devDependencies": {
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/razzaqinspires/alma-ai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/razzaqinspires/alma-ai/issues"
+  },
+  "homepage": "https://github.com/razzaqinspires/alma-ai#readme"
+}

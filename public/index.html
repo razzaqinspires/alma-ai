@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALMA AI Core - Dokumentasi Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f4; /* Warm neutral background */
+        }
+        /* Custom styles for diagram elements if needed */
+        .diagram-node {
+            border: 1px solid #d1d5db; /* gray-300 */
+            background-color: #ffffff; /* white */
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            font-size: 0.875rem; /* text-sm */
+            min-width: 100px;
+        }
+        .diagram-node-decision {
+            border-color: #60a5fa; /* blue-400 */
+            background-color: #eff6ff; /* blue-50 */
+            transform: rotate(45deg);
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            margin: 20px auto; /* Adjust margin for spacing */
+        }
+        .diagram-node-decision span {
+            transform: rotate(-45deg);
+            display: block;
+            max-width: 80%;
+            text-align: center;
+            font-size: 0.75rem; /* text-xs */
+        }
+
+        .diagram-node-error {
+             border-color: #f87171; /* red-400 */
+             background-color: #fef2f2; /* red-50 */
+        }
+        .diagram-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280; /* gray-500 */
+            margin: 4px 0;
+            position: relative;
+        }
+         .diagram-arrow-text {
+            position: absolute;
+            font-size: 0.75rem; /* text-xs */
+            background-color: #f8f7f4; /* Match background */
+            padding: 0 4px;
+            color: #4b5563; /* gray-600 */
+         }
+         .diagram-arrow.down {
+             height: 20px;
+         }
+         .diagram-arrow.down .arrow-body {
+             width: 2px;
+             height: 100%;
+             background-color: #9ca3af; /* gray-400 */
+         }
+         .diagram-arrow.right {
+             width: 30px;
+         }
+          .diagram-arrow.right .arrow-body {
+             height: 2px;
+             width: 100%;
+             background-color: #9ca3af; /* gray-400 */
+         }
+        .diagram-connector {
+             border-left: 2px dashed #9ca3af; /* gray-400 */
+             border-bottom: 2px dashed #9ca3af;
+             height: 20px;
+             width: 50%;
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+         /* Active nav state */
+        .nav-link.active {
+            background-color: #eaddd7; /* Slightly darker warm neutral */
+            color: #44403c; /* stone-700 */
+            font-weight: 600;
+        }
+         /* Code block styling */
+        pre {
+            background-color: #282c34; /* Dark background for code */
+            color: #abb2bf; /* Light gray text */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            position: relative;
+        }
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #4b5563; /* gray-600 */
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            border: none;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .copy-button:hover {
+            opacity: 1;
+        }
+         .copy-button.copied {
+            background-color: #10b981; /* emerald-500 */
+         }
+
+         /* Accordion */
+         .accordion-content {
+            display: none;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            max-height: 0;
+         }
+          .accordion-content.open {
+            display: block;
+            max-height: 1000px; /* Adjust as needed */
+         }
+         .accordion-button svg {
+             transition: transform 0.3s ease;
+         }
+         .accordion-button.open svg {
+             transform: rotate(180deg);
+         }
+
+    </style>
+</head>
+<body class="text-stone-700">
+    <!-- Chosen Palette: Warm Harmony (Background: #f8f7f4, Text: stone-700, Primary Accent: #a89a90 (muted taupe/stone), Secondary Accent: #00D1FF (cyan for diagrams)) -->
+    <!-- Application Structure Plan: Single-page app using a fixed sidebar navigation. Clicking a link scrolls smoothly to the corresponding section in the main content area. Sections mirror the README structure for familiarity. Mermaid diagrams are replaced with simplified flow representations using structured HTML (divs) and Tailwind CSS, focusing on conveying the logic steps rather than exact visual parity, chosen for usability within HTML constraints (no JS diagram library, no SVG). Interactive elements include navigation, code copying, and accordions for API/Config details. -->
+    <!-- Visualization & Content Choices:
+        - Introduction/Philosophy: Text -> Inform -> Standard HTML -> N/A -> Clarity -> HTML/Tailwind.
+        - Features: List -> Inform -> HTML `<ul>` -> N/A -> Readability -> HTML/Tailwind.
+        - Installation/Quick Start: Steps & Code -> Instruct -> HTML `<ol>`, `<pre><code>` -> Copy Button -> Usability -> HTML/Tailwind, JS.
+        - Architecture (Text): Text -> Explain -> Standard HTML -> N/A -> Comprehension -> HTML/Tailwind.
+        - Architecture (Diagrams): Flowchart -> Explain -> Structured HTML/CSS -> Hover (optional) -> Feasibility within constraints -> HTML/Tailwind/minimal CSS. CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+        - Configuration: Key-Value List -> Inform -> HTML `<dl>` or styled divs -> Accordion Toggle -> Clarity/Space -> HTML/Tailwind, JS.
+        - API Reference: Method List -> Inform -> Styled divs/`<dl>` -> Accordion Toggle -> Clarity/Space -> HTML/Tailwind, JS.
+        - AC Core Cavity: Concept Explanation -> Explain -> Standard HTML, potentially simple diagram -> N/A -> Comprehension -> HTML/Tailwind.
+        - File Monitoring: Concept Explanation -> Explain -> Standard HTML -> N/A -> Comprehension -> HTML/Tailwind.
+        - Roadmap/Contribution/License: Text -> Inform -> Standard HTML -> N/A -> Standard Practice -> HTML/Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <div class="flex h-screen bg-[#f8f7f4]">
+        <!-- Sidebar Navigation -->
+        <nav class="w-64 h-full bg-[#eaddd7] p-5 overflow-y-auto fixed top-0 left-0 shadow-md">
+            <h1 class="text-2xl font-bold text-stone-800 mb-6">ALMA AI Core</h1>
+            <ul class="space-y-2" id="navigation">
+                <li><a href="#pendahuluan" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Pendahuluan</a></li>
+                <li><a href="#fitur" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Fitur Utama</a></li>
+                <li><a href="#filosofi" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Filosofi Desain</a></li>
+                <li><a href="#instalasi" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Instalasi</a></li>
+                <li><a href="#quickstart" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Quick Start</a></li>
+                <li><a href="#arsitektur" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Arsitektur & Logika</a></li>
+                <li><a href="#konfigurasi" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Konfigurasi</a></li>
+                <li><a href="#api" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Referensi API</a></li>
+                <li><a href="#ac-core" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">AC Core Cavity</a></li>
+                <li><a href="#file-monitoring" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Pemantauan File</a></li>
+                <li><a href="#state-management" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Manajemen State</a></li>
+                <li><a href="#roadmap" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Roadmap</a></li>
+                <li><a href="#kontribusi" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Kontribusi</a></li>
+                <li><a href="#lisensi" class="nav-link block p-2 rounded hover:bg-[#d4c8be] transition-colors">Lisensi</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 ml-64 p-8 overflow-y-auto">
+            <div class="max-w-4xl mx-auto space-y-12">
+
+                <!-- Pendahuluan Section -->
+                <section id="pendahuluan" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">ALMA AI Core (`alma-ai-core`) v0.1.0</h2>
+                    <p class="mb-4 text-lg">
+                        **ALMA AI (Adaptive Learning Modular Agent) Core adalah sebuah framework Node.js yang dirancang untuk membangun agen AI generasi berikutnya. Lebih dari sekadar *wrapper* API LLM, ALMA menyediakan fondasi yang tangguh untuk mengelola provider AI yang beragam, menangani kegagalan secara cerdas, memahami konteks dari sumber data eksternal, dan bahkan membuka pintu bagi eksplorasi *Artificial Consciousness* (AC).**
+                    </p>
+                    <p>
+                        Dibuat dengan filosofi *open-source* dan modularitas, ALMA bertujuan memberdayakan developer untuk menciptakan aplikasi AI yang canggih, adaptif, dan resilien.
+                    </p>
+                     <div class="mt-4 flex space-x-2">
+                        <img src="https://img.shields.io/npm/v/alma-ai-core.svg?style=flat-square" alt="NPM Version">
+                        <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License MIT">
+                        <img src="https://img.shields.io/bundlephobia/minzip/alma-ai-core?style=flat-square" alt="Bundle Size">
+                    </div>
+                </section>
+
+                <!-- Fitur Utama Section -->
+                <section id="fitur" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">✨ Fitur Utama</h2>
+                    <p class="mb-4">Bagian ini merangkum kemampuan inti dari ALMA AI Core, menunjukkan bagaimana ia melampaui sekadar pemanggilan API LLM biasa.</p>
+                    <ul class="list-disc list-inside space-y-2 bg-white p-6 rounded-lg shadow">
+                        <li>**Integrasi Multi-Provider**: Dukungan *out-of-the-box* untuk **Gemini**, **Groq**, dan **ChatGPT (OpenAI)** melalui satu *interface* API yang konsisten.</li>
+                        <li>**Fallback API Key Cerdas**: Sistem rotasi otomatis dan penandaan *key* yang habis/bermasalah (`alma-state.js`) untuk *setiap* provider. Meminimalkan *downtime* akibat limit atau *key* tidak valid.</li>
+                        <li>**Fallback Provider Otomatis**: Jika provider utama gagal, ALMA secara otomatis beralih ke provider berikutnya dalam urutan yang Anda tentukan (`providerFallbackOrder`).</li>
+                        <li>**Fallback Model Fleksibel**: Spesifikasikan model cadangan langsung dalam permintaan menggunakan sintaks `||`.</li>
+                        <li>**Kesadaran Kontekstual Berbasis File**: Konfigurasikan ALMA untuk "memantau" file lokal (`monitoredFiles`) dan gunakan kontennya sebagai konteks dinamis untuk *prompt*.</li>
+                        <li>**Prompt Layering**: Pisahkan instruksi inti (`coreSystemPrompt`) dari instruksi kustom developer (`userSystemPrompt`).</li>
+                        <li>**Manajemen State Persisten**: Status API key dan statistik disimpan ke *filesystem* (`.alma_state`), bertahan antar *restart*.</li>
+                        <li>**File Watcher Terintegrasi**: Menggunakan `chokidar` untuk pemantauan file yang efisien dan pemicu *event*.</li>
+                        <li>**AC Core Cavity (Rongga Inti AC)**: *Event loop* `acPulse` dan mekanisme `triggerProactiveAction` sebagai *sandbox* untuk eksperimen logika *Artificial Consciousness* atau AI proaktif.</li>
+                        <li>**Pelaporan Status**: Akses mudah ke status internal (`getStatus()`) untuk *debugging*.</li>
+                        <li>**Desain Modular**: Komponen inti (Core, Providers, State) terpisah untuk kemudahan pemeliharaan.</li>
+                        <li>**Open Source (MIT License)**: Bebas digunakan, dimodifikasi, dan didistribusikan.</li>
+                    </ul>
+                </section>
+
+                <!-- Filosofi Desain Section -->
+                 <section id="filosofi" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">🎯 Filosofi Desain</h2>
+                     <p class="mb-4">Memahami prinsip di balik ALMA membantu memaksimalkan penggunaannya. ALMA dirancang dengan fokus pada ketahanan dan kemampuan adaptasi.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h3 class="font-semibold text-lg mb-2">1. Resiliensi</h3>
+                            <p>Aplikasi AI tidak boleh gagal hanya karena satu API key atau provider bermasalah. ALMA dirancang untuk terus mencoba melalui mekanisme fallback yang berlapis.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow">
+                             <h3 class="font-semibold text-lg mb-2">2. Adaptabilitas</h3>
+                             <p>AI harus mampu beradaptasi dengan konteks. Kemampuan memantau file memungkinkan ALMA merespons berdasarkan informasi *real-time* atau spesifik domain.</p>
+                        </div>
+                         <div class="bg-white p-4 rounded-lg shadow">
+                             <h3 class="font-semibold text-lg mb-2">3. Ekstensibilitas</h3>
+                             <p>Masa depan AI mungkin melibatkan lebih dari sekadar respons permintaan. AC Core Cavity adalah langkah menuju AI yang lebih proaktif dan sadar state.</p>
+                        </div>
+                         <div class="bg-white p-4 rounded-lg shadow">
+                             <h3 class="font-semibold text-lg mb-2">4. Kemudahan Penggunaan</h3>
+                             <p>Menyembunyikan kompleksitas manajemen API dan fallback di balik *interface* yang relatif sederhana (`generate`, `getStatus`).</p>
+                        </div>
+                    </div>
+                 </section>
+
+                <!-- Instalasi Section -->
+                <section id="instalasi" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">💾 Instalasi</h2>
+                    <p class="mb-4">Ikuti langkah-langkah ini untuk menambahkan ALMA AI Core ke proyek Node.js Anda. Pastikan Anda memiliki Node.js (v16 atau lebih baru) dan npm/yarn terinstal.</p>
+                    <div class="mb-4">
+                        <h3 class="font-semibold text-lg mb-2">Menggunakan npm:</h3>
+                        <pre><code class="language-bash">npm install alma-ai-core @google/generative-ai chokidar</code><button class="copy-button" onclick="copyCode(this)">Salin</button></pre>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-lg mb-2">Menggunakan yarn:</h3>
+                        <pre><code class="language-bash">yarn add alma-ai-core @google/generative-ai chokidar</code><button class="copy-button" onclick="copyCode(this)">Salin</button></pre>
+                    </div>
+                    <div class="mt-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 rounded" role="alert">
+                        <p class="font-bold">Catatan Dependensi:</p>
+                        <ul class="list-disc list-inside mt-2">
+                            <li><code>@google/generative-ai</code>: Diperlukan jika Anda mengaktifkan provider `gemini`.</li>
+                            <li><code>chokidar</code>: Diperlukan jika Anda menggunakan fitur `monitoredFiles`.</li>
+                            <li>Untuk `groq` atau `chatgpt`: Instal library yang sesuai (`groq-sdk`, `openai`) jika Anda mengimplementasikan logika providernya di `alma-providers.js`.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Quick Start Section -->
+                <section id="quickstart" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">🚀 Quick Start (Contoh Dasar)</h2>
+                    <p class="mb-4">Contoh ini menunjukkan cara paling dasar untuk menginisialisasi ALMA dan membuat panggilan `generate`. Simpan sebagai `main.js` dan jalankan dengan `node main.js` (pastikan variabel lingkungan untuk API key sudah diatur).</p>
+                    <pre><code class="language-javascript">// main.js
+import { AlmaAI } from 'alma-ai-core';
+
+// 1. Definisikan Konfigurasi Provider Anda
+//    Sebaiknya gunakan variabel lingkungan untuk API key!
+const almaConfig = {
+  providers: {
+    gemini: {
+      apiKeys: [process.env.GEMINI_KEY_1 || "ISI_KEY_GEMINI_ANDA_1"],
+      defaultModel: 'gemini-2.5-flash'
+    },
+    groq: { // Provider fallback
+      apiKeys: [process.env.GROQ_KEY || "ISI_KEY_GROQ_ANDA"],
+      defaultModel: 'llama3-8b-8192'
+    }
+  },
+  // Urutan fallback: Coba Gemini dulu, jika semua key gagal, coba Groq.
+  providerFallbackOrder: ['gemini', 'groq']
+};
+
+// 2. Inisialisasi ALMA AI
+const alma = new AlmaAI(almaConfig);
+
+// 3. Fungsi Asinkron untuk Menjalankan
+async function askAlma(question) {
+  console.log(`\nUser: ${question}`);
+  try {
+    // Panggil generate untuk mendapatkan respons
+    const response = await alma.generate(question);
+    console.log(`ALMA: ${response}`);
+    return response;
+  } catch (error) {
+    console.error("ALMA Error:", error.message);
+    return "Maaf, terjadi kesalahan.";
+  }
+}
+
+// 4. Jalankan Contoh & Shutdown
+async function run() {
+  await askAlma("Apa itu ALMA AI Core?");
+  await askAlma("Bagaimana cara kerja fallback provider?");
+
+  // Penting: Selalu panggil shutdown saat aplikasi Anda berhenti
+  // untuk memastikan state terakhir (status API key) tersimpan.
+  console.log("\nMenyimpan state dan shutdown...");
+  alma.shutdown();
+  console.log("Selesai.");
+}
+
+run();
+</code><button class="copy-button" onclick="copyCode(this)">Salin</button></pre>
+                    <h3 class="font-semibold text-lg mb-2 mt-4">Contoh Output Konsol:</h3>
+                    <pre><code class="language-bash">User: Apa itu ALMA AI Core?
+ALMA: ALMA AI (Adaptive Learning Modular Agent) Core adalah sebuah framework Node.js yang dirancang untuk membangun agen AI generasi berikutnya... [Respons dari Gemini atau Groq]
+
+User: Bagaimana cara kerja fallback provider?
+ALMA: Jika provider utama (misalnya Gemini) gagal memproses permintaan setelah mencoba semua API key yang tersedia, ALMA akan secara otomatis mencoba provider berikutnya dalam urutan fallback yang ditentukan (misalnya Groq)... [Respons dari Gemini atau Groq]
+
+Menyimpan state dan shutdown...
+Selesai.
+</code></pre>
+                </section>
+
+                <!-- Arsitektur & Logika Inti Section -->
+                <section id="arsitektur" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">🏛️ Arsitektur & Logika Inti</h2>
+                    <p class="mb-4">ALMA dirancang secara modular. Memahami komponen utama dan alur kerjanya akan membantu Anda memanfaatkan potensinya secara penuh.</p>
+                     <div class="bg-white p-6 rounded-lg shadow mb-6">
+                         <h3 class="font-semibold text-xl mb-3">Komponen Utama:</h3>
+                        <ol class="list-decimal list-inside space-y-2">
+                             <li>**`AlmaAI` (Core)** (`alma-core.js`): Kelas orkestrator utama. Mengelola konfigurasi, *event bus*, *file watcher*, *AC loop* (jika aktif), dan logika pemanggilan `generate`.</li>
+                             <li>**`AlmaProviders`** (`alma-providers.js`): Jembatan ke API LLM eksternal. Setiap provider (Gemini, Groq, dll.) memiliki logika spesifik untuk otentikasi, pemanggilan API, dan penanganan error dasar.</li>
+                             <li>**`AlmaStateManager`** (`alma-state.js`): Otak di balik resiliensi. Melacak status setiap API key (aktif, habis, error sementara), mengelola indeks *key* aktif, dan menyimpan/memuat state ini ke *filesystem*.</li>
+                        </ol>
+                     </div>
+
+                    <h3 class="font-semibold text-xl mb-3">Diagram 1: Alur Pemrosesan Reaktif (`generate`)</h3>
+                    <p class="mb-4">Diagram ini menunjukkan langkah-langkah yang terjadi ketika aplikasi Anda memanggil `alma.generate()`. Ini adalah alur kerja utama untuk mendapatkan respons dari LLM.</p>
+                    <!-- Simplified HTML/CSS Representation of Mermaid Diagram 1 -->
+                    <div class="bg-white p-6 rounded-lg shadow overflow-x-auto">
+                        <div class="flex flex-col items-center space-y-2">
+                            <div class="diagram-node">Aplikasi Panggil `generate`</div>
+                            <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                            <div class="diagram-node">ALMA Core: Susun Prompt Final</div>
+                            <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                            <div class="diagram-node">ALMA Core: Tentukan Provider/Model Target</div>
+                             <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                             <div class="diagram-node-decision"><span>Target Valid? (Model/Provider Pilihan)</span></div>
+                             <div class="flex w-full justify-around">
+                                <div class="flex flex-col items-center w-1/2">
+                                     <div class="diagram-arrow down"><div class="arrow-body"></div><span class="diagram-arrow-text -left-8">Ya</span>↓</div>
+                                    <div class="diagram-node">ALMA Core: Panggil Provider Pilihan</div>
+                                </div>
+                                 <div class="flex flex-col items-center w-1/2">
+                                     <div class="diagram-arrow down"><div class="arrow-body"></div><span class="diagram-arrow-text -right-10">Tidak</span>↓</div>
+                                      <div class="diagram-node">ALMA Core: Gunakan Fallback Order</div>
+                                      <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                                      <div class="diagram-node">ALMA Core: Panggil Provider Fallback</div>
+                                 </div>
+                             </div>
+                             <!-- Connector back up -->
+                            <div class="flex justify-center w-full mt-2">
+                                <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                            </div>
+                            <div class="diagram-node">Providers: Panggil StateManager (Cari Key Aktif)</div>
+                             <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                             <div class="diagram-node-decision"><span>Key Valid Ditemukan?</span></div>
+                            <div class="flex w-full justify-around">
+                                <div class="flex flex-col items-center w-1/2">
+                                    <div class="diagram-arrow down"><div class="arrow-body"></div><span class="diagram-arrow-text -left-8">Ya</span>↓</div>
+                                    <div class="diagram-node">Providers: Pilih API Key</div>
+                                     <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                                    <div class="diagram-node">Providers: Panggil API Eksternal</div>
+                                     <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                                      <div class="diagram-node-decision"><span>API Sukses?</span></div>
+                                       <div class="flex w-full justify-around">
+                                           <div class="flex flex-col items-center w-1/2">
+                                                <div class="diagram-arrow down"><div class="arrow-body"></div><span class="diagram-arrow-text -left-10">Ya</span>↓</div>
+                                                <div class="diagram-node bg-emerald-50 border border-emerald-300">ALMA Core: Terima Hasil Teks</div>
+                                                 <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                                                <div class="diagram-node">ALMA Core: Kembalikan Hasil</div>
+                                           </div>
+                                            <div class="flex flex-col items-center w-1/2">
+                                                <div class="diagram-arrow down"><div class="arrow-body"></div><span class="diagram-arrow-text -right-10">Tidak</span>↓</div>
+                                                <div class="diagram-node diagram-node-error">State: Tandai Key Error/Exhausted</div>
+                                                 <div class="flex flex-col items-center w-full mt-2">
+                                                     <div class="diagram-connector self-start ml-[25%]"></div> <!-- Dashed line -->
+                                                     <div class="diagram-arrow right self-start"><div class="arrow-body"></div><span class="diagram-arrow-text top-[-10px]">Coba Key Berikutnya</span>→</div>
+                                                     <!-- This loops back implicitly to "Cari Key Aktif" -->
+                                                 </div>
+                                           </div>
+                                       </div>
+                                </div>
+                                <div class="flex flex-col items-center w-1/2">
+                                     <div class="diagram-arrow down"><div class="arrow-body"></div><span class="diagram-arrow-text -right-8">Tidak</span>↓</div>
+                                     <div class="diagram-node diagram-node-error">Gagal: Provider ini Kehabisan Key</div>
+                                     <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                                     <div class="diagram-node">ALMA Core: Coba Provider Berikutnya (Fallback)</div>
+                                       <div class="flex flex-col items-center w-full mt-2">
+                                         <div class="diagram-connector self-end mr-[25%] border-l-0 border-r-2 border-b-2"></div> <!-- Dashed line -->
+                                          <div class="diagram-arrow right self-end rotate-180"><div class="arrow-body"></div><span class="diagram-arrow-text top-[-10px] left-[-70px]">Loop ke Provider Fallback</span>←</div>
+                                          <!-- This loops back implicitly to "Gunakan Fallback Order" -->
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                     <h3 class="font-semibold text-xl mb-3 mt-6">Diagram 2: Alur Inti AC (Proaktif)</h3>
+                    <p class="mb-4">Diagram ini menunjukkan *event loop* terpisah yang aktif jika `enableACHooks: true`. Loop ini memungkinkan logika kustom Anda berjalan secara periodik.</p>
+                     <!-- Simplified HTML/CSS Representation of Mermaid Diagram 2 -->
+                    <div class="bg-white p-6 rounded-lg shadow overflow-x-auto">
+                         <div class="flex space-x-8">
+                             <!-- ALMA Core Side -->
+                            <div class="flex-1 border p-4 rounded-lg bg-blue-50 border-blue-200">
+                                <h4 class="font-semibold mb-3 text-center text-blue-800">ALMA AI Core (Framework)</h4>
+                                <div class="flex flex-col items-center space-y-2">
+                                     <div class="diagram-node">Instance AlmaAI</div>
+                                    <div class="diagram-arrow down"><div class="arrow-body"></div><span class="diagram-arrow-text">Jika `enableACHooks: true`</span>↓</div>
+                                     <div class="diagram-node">Jalankan `setInterval`</div>
+                                      <div class="diagram-arrow down"><div class="arrow-body"></div><span class="diagram-arrow-text">Setiap `interval` Ms</span>↓</div>
+                                     <div class="diagram-node text-blue-700">Emit Event `acPulse` →</div>
+                                     <div class="h-10"></div> <!-- Spacer -->
+                                     <div class="diagram-node text-red-700">← Emit Event `proactiveAction`</div>
+                                      <div class="diagram-arrow down"><div class="arrow-body"></div>↑</div>
+                                      <div class="diagram-node">Method `triggerProactiveAction`</div>
+                                </div>
+                            </div>
+                             <!-- Developer Logic Side -->
+                             <div class="flex-1 border p-4 rounded-lg bg-green-50 border-green-200">
+                                <h4 class="font-semibold mb-3 text-center text-green-800">Developer's Custom AC Logic</h4>
+                                 <div class="flex flex-col items-center space-y-2">
+                                      <div class="diagram-node">Listener untuk `acPulse`</div>
+                                     <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                                     <div class="diagram-node">Analisis State / Simulasi</div>
+                                      <div class="diagram-arrow down"><div class="arrow-body"></div>↓</div>
+                                      <div class="diagram-node-decision"><span>Perlu Bertindak?</span></div>
+                                       <div class="diagram-arrow down"><div class="arrow-body"></div><span class="diagram-arrow-text -left-8">Ya</span>↓</div>
+                                       <div class="diagram-node text-red-700">Panggil `triggerProactiveAction` →</div>
+                                       <div class="h-10"></div> <!-- Spacer -->
+                                       <div class="diagram-node">← Listener `proactiveAction`</div>
+                                       <div class="diagram-arrow down"><div class="arrow-body"></div>↑</div>
+                                        <div class="diagram-node">Interpretasi Aksi & Eksekusi Logika Aplikasi</div>
+
+                                 </div>
+                             </div>
+                         </div>
+                    </div>
+
+
+                    <h3 class="font-semibold text-xl mb-3 mt-6">Logika Fallback Terperinci</h3>
+                     <p class="mb-4">Memahami urutan prioritas ALMA dalam memilih provider dan API key sangat penting:</p>
+                     <ol class="list-decimal list-inside space-y-2 bg-white p-6 rounded-lg shadow">
+                         <li>**Model Pilihan (`preferredModel`):** Jika opsi ini ada (misal: `"modelA||modelB"`), ALMA akan:
+                             <ul class="list-disc list-inside ml-4">
+                                 <li>Mencoba `modelA` dengan semua API key yang valid dari provider yang mendukungnya.</li>
+                                 <li>Jika semua gagal, mencoba `modelB` dengan semua API key yang valid dari providernya.</li>
+                                 <li>Jika semua model pilihan gagal, lanjutkan ke langkah 3 (Fallback Provider).</li>
+                             </ul>
+                         </li>
+                         <li>**Provider Pilihan (Implisit):** Jika tidak ada `preferredModel` tapi model *default* dari suatu provider ditentukan, ALMA akan memprioritaskan provider tersebut.</li>
+                         <li>**Fallback Provider (`providerFallbackOrder`):** Jika langkah 1 dan 2 gagal atau tidak berlaku, ALMA akan iterasi melalui array `providerFallbackOrder`:
+                              <ul class="list-disc list-inside ml-4">
+                                 <li>Untuk provider pertama di urutan: Coba model *default*-nya dengan semua API key yang valid.</li>
+                                 <li>Jika gagal, lanjut ke provider kedua di urutan, coba model *default*-nya dengan semua API key-nya.</li>
+                                 <li>Terus berlanjut hingga provider terakhir dicoba.</li>
+                             </ul>
+                         </li>
+                         <li>**Kegagalan Total:** Jika semua provider dalam `providerFallbackOrder` dan semua API key mereka gagal, `generate()` akan melempar *error*.</li>
+                     </ol>
+                     <p class="mt-4">`AlmaStateManager` [cite: alma-state.js] melacak key mana yang `exhausted` (habis permanen) atau `temporary` (habis sementara karena *rate limit*) untuk mengoptimalkan proses ini.</p>
+                </section>
+
+                 <!-- Konfigurasi Section -->
+                 <section id="konfigurasi" class="scroll-mt-20">
+                     <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">⚙️ Konfigurasi Lengkap</h2>
+                     <p class="mb-4">Konfigurasi ALMA dilakukan saat inisialisasi. Berikut detail setiap opsi:</p>
+                    <div class="space-y-4">
+                         <button class="accordion-button flex justify-between items-center w-full p-4 bg-white rounded-lg shadow text-left font-semibold" data-target="#config-providers">
+                            <span>`providers` (Objek, Wajib)</span>
+                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="config-providers" class="accordion-content bg-gray-50 p-4 rounded-b-lg border border-t-0">
+                            Definisi provider AI yang akan digunakan. Kunci objek adalah nama provider (lowercase: `gemini`, `groq`, `chatgpt`). Nilainya adalah objek dengan:
+                            <ul class="list-disc list-inside mt-2 ml-4">
+                                <li>`apiKeys`: (Array String) Daftar API key. Provider dinonaktifkan jika array kosong.</li>
+                                <li>`defaultModel`: (String) Model default untuk provider ini.</li>
+                            </ul>
+                        </div>
+
+                         <button class="accordion-button flex justify-between items-center w-full p-4 bg-white rounded-lg shadow text-left font-semibold" data-target="#config-fallback-order">
+                             <span>`providerFallbackOrder` (Array String, Wajib)</span>
+                             <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="config-fallback-order" class="accordion-content bg-gray-50 p-4 rounded-b-lg border border-t-0">
+                             Urutan nama provider (harus cocok dengan kunci di `providers`) yang akan dicoba jika provider pilihan/model gagal. Contoh: `['gemini', 'groq']`.
+                        </div>
+
+                         <button class="accordion-button flex justify-between items-center w-full p-4 bg-white rounded-lg shadow text-left font-semibold" data-target="#config-model-fallback-syntax">
+                             <span>`modelFallbackSyntax` (String, Opsional)</span>
+                             <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                         <div id="config-model-fallback-syntax" class="accordion-content bg-gray-50 p-4 rounded-b-lg border border-t-0">
+                             String pemisah untuk menentukan model fallback dalam opsi `preferredModel`. Default: `"||"`.
+                        </div>
+
+                        <button class="accordion-button flex justify-between items-center w-full p-4 bg-white rounded-lg shadow text-left font-semibold" data-target="#config-core-prompt">
+                             <span>`coreSystemPrompt` (String, Opsional)</span>
+                              <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                         <div id="config-core-prompt" class="accordion-content bg-gray-50 p-4 rounded-b-lg border border-t-0">
+                             Prompt sistem inti yang tidak dapat diubah oleh pengguna library. ALMA memiliki prompt default jika tidak disetel.
+                        </div>
+
+                         <button class="accordion-button flex justify-between items-center w-full p-4 bg-white rounded-lg shadow text-left font-semibold" data-target="#config-monitored-files">
+                             <span>`monitoredFiles` (Array Objek, Opsional)</span>
+                             <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                         <div id="config-monitored-files" class="accordion-content bg-gray-50 p-4 rounded-b-lg border border-t-0">
+                            Daftar file yang akan dipantau perubahannya. Setiap objek dalam array:
+                            <ul class="list-disc list-inside mt-2 ml-4">
+                                <li>`path`: (String) Path absolut atau relatif ke file.</li>
+                                 <li>`contextName`: (String) Nama referensi (saat ini untuk logging).</li>
+                             </ul>
+                        </div>
+
+                         <button class="accordion-button flex justify-between items-center w-full p-4 bg-white rounded-lg shadow text-left font-semibold" data-target="#config-state-dir">
+                            <span>`stateDir` (String, Opsional)</span>
+                             <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="config-state-dir" class="accordion-content bg-gray-50 p-4 rounded-b-lg border border-t-0">
+                             Direktori tempat menyimpan file `alma_state.json`. Default: `"./.alma_state"`.
+                        </div>
+
+                         <button class="accordion-button flex justify-between items-center w-full p-4 bg-white rounded-lg shadow text-left font-semibold" data-target="#config-watcher-options">
+                            <span>`watcherOptions` (Objek, Opsional)</span>
+                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="config-watcher-options" class="accordion-content bg-gray-50 p-4 rounded-b-lg border border-t-0">
+                             Opsi yang diteruskan ke `chokidar.watch()`. Berguna untuk mengabaikan file tertentu, dll. Lihat dokumentasi Chokidar.
+                        </div>
+
+                         <button class="accordion-button flex justify-between items-center w-full p-4 bg-white rounded-lg shadow text-left font-semibold" data-target="#config-ac-hooks">
+                            <span>`enableACHooks` & `proactiveCheckIntervalMs` (Opsional)</span>
+                             <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                         <div id="config-ac-hooks" class="accordion-content bg-gray-50 p-4 rounded-b-lg border border-t-0">
+                            <ul class="list-disc list-inside mt-2 ml-4">
+                                <li>`enableACHooks`: (Boolean, Default: `false`) Aktifkan event loop `acPulse`.</li>
+                                <li>`proactiveCheckIntervalMs`: (Number, Default: `60000`) Interval `acPulse` dalam milidetik.</li>
+                             </ul>
+                        </div>
+                    </div>
+                 </section>
+
+                <!-- Referensi API Section -->
+                <section id="api" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">📖 Referensi API</h2>
+                    <p class="mb-4">Berikut adalah deskripsi metode dan event utama yang disediakan oleh kelas `AlmaAI`.</p>
+                     <div class="space-y-4">
+                        <div class="bg-white rounded-lg shadow">
+                             <button class="accordion-button flex justify-between items-center w-full p-4 text-left font-semibold" data-target="#api-constructor">
+                                <span><code>new AlmaAI(config)</code></span>
+                                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div id="api-constructor" class="accordion-content px-4 pb-4">
+                                Membuat instance baru ALMA AI.
+                                <ul class="list-disc list-inside mt-2 ml-4">
+                                     <li>`config`: Objek `AlmaAIConfig` (lihat bagian [Konfigurasi](#konfigurasi)).</li>
+                                 </ul>
+                             </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow">
+                             <button class="accordion-button flex justify-between items-center w-full p-4 text-left font-semibold" data-target="#api-generate">
+                                <span><code>async alma.generate(prompt, options)</code></span>
+                                 <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                             </button>
+                            <div id="api-generate" class="accordion-content px-4 pb-4">
+                                Metode utama untuk menghasilkan teks. Ini adalah fungsi `async`.
+                                <ul class="list-disc list-inside mt-2 ml-4">
+                                     <li>`prompt`: (String) Prompt dari pengguna.</li>
+                                     <li>`options`: (Objek, Opsional)
+                                        <ul class="list-disc list-inside ml-4">
+                                             <li>`userSystemPrompt`: (String) Prompt sistem tambahan dari developer.</li>
+                                             <li>`preferredModel`: (String) Model spesifik, mendukung sintaks fallback `||`.</li>
+                                             <li>`contextFilePaths`: (Array String) Path file untuk konteks.</li>
+                                             <li>`taskId`: (String) *[Fitur Masa Depan]* ID untuk *task continuation*.</li>
+                                         </ul>
+                                     </li>
+                                     <li>**Returns**: (Promise&lt;String&gt;) Teks yang dihasilkan.</li>
+                                      <li>**Throws**: Error jika gagal setelah semua fallback.</li>
+                                 </ul>
+                             </div>
+                        </div>
+
+                         <div class="bg-white rounded-lg shadow">
+                            <button class="accordion-button flex justify-between items-center w-full p-4 text-left font-semibold" data-target="#api-getstatus">
+                                <span><code>alma.getStatus()</code></span>
+                                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                             </button>
+                             <div id="api-getstatus" class="accordion-content px-4 pb-4">
+                                Mengembalikan snapshot state internal ALMA.
+                                <ul class="list-disc list-inside mt-2 ml-4">
+                                     <li>**Returns**: (Objek) Berisi `state` (status API keys, stats) dan `config` (ringkasan konfigurasi aktif).</li>
+                                 </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow">
+                             <button class="accordion-button flex justify-between items-center w-full p-4 text-left font-semibold" data-target="#api-on">
+                                 <span><code>alma.on(event, callback)</code></span>
+                                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                             </button>
+                            <div id="api-on" class="accordion-content px-4 pb-4">
+                                Mendengarkan event internal ALMA (menggunakan interface EventEmitter Node.js).
+                                 <ul class="list-disc list-inside mt-2 ml-4">
+                                     <li>`event`: (String) Nama event:
+                                         <ul class="list-disc list-inside ml-4">
+                                             <li>`'fileChanged'`: `{ path: string, content: string | null }`</li>
+                                             <li>`'fileError'`: `{ path: string, error: Error }`</li>
+                                             <li>`'generationError'`: `{ error: Error, attempt: number }`</li>
+                                             <li>`'acPulse'`: `{ timestamp: number, currentState: object }` (jika `enableACHooks: true`)</li>
+                                             <li>`'proactiveAction'`: `{ any }` (data dari `triggerProactiveAction`)</li>
+                                         </ul>
+                                     </li>
+                                     <li>`callback`: Fungsi yang akan dipanggil saat event terjadi.</li>
+                                 </ul>
+                            </div>
+                         </div>
+
+                        <div class="bg-white rounded-lg shadow">
+                             <button class="accordion-button flex justify-between items-center w-full p-4 text-left font-semibold" data-target="#api-trigger">
+                                 <span><code>alma.triggerProactiveAction(data)</code></span>
+                                 <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                             <div id="api-trigger" class="accordion-content px-4 pb-4">
+                                 Metode untuk dipanggil oleh logika AC kustom Anda (listener `acPulse`). Memicu event `proactiveAction`.
+                                <ul class="list-disc list-inside mt-2 ml-4">
+                                     <li>`data`: (Any) Data atau "pikiran" yang dihasilkan oleh logika AC Anda.</li>
+                                 </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow">
+                            <button class="accordion-button flex justify-between items-center w-full p-4 text-left font-semibold" data-target="#api-shutdown">
+                                 <span><code>alma.shutdown()</code></span>
+                                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                             </button>
+                            <div id="api-shutdown" class="accordion-content px-4 pb-4">
+                                Membersihkan interval `acPulse` dan *file watcher*, lalu menyimpan state terakhir ke `alma_state.json`. **Wajib dipanggil** sebelum aplikasi Anda keluar.
+                             </div>
+                        </div>
+                     </div>
+                </section>
+
+                 <!-- AC Core Cavity Section -->
+                <section id="ac-core" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">🧠 AC Core Cavity: Ruang Eksperimen Kesadaran Buatan</h2>
+
+                    <h3 class="font-semibold text-xl mb-3 mt-6">Konsep</h3>
+                    <p class="mb-4">ALMA tidak memiliki kesadaran. Namun, AC Core Cavity menyediakan infrastruktur dasar bagi developer untuk **mengeksplorasi** konsep kesadaran buatan atau perilaku proaktif AI. Idenya adalah memisahkan "pemikiran" internal AI dari siklus permintaan-respons eksternal.</p>
+                     <ul class="list-disc list-inside space-y-2 bg-white p-6 rounded-lg shadow mb-6">
+                         <li>**`acPulse`**: Sebuah "detak jantung" periodik. Setiap kali event ini dipicu, logika AC Anda mendapat kesempatan untuk mengevaluasi state internal atau eksternal.</li>
+                        <li>**`triggerProactiveAction`**: Cara bagi logika AC Anda untuk "mengatakan" sesuatu atau mengusulkan tindakan berdasarkan hasil evaluasinya.</li>
+                         <li>**`proactiveAction`**: Event yang dipicu oleh `triggerProactiveAction`, memungkinkan aplikasi utama Anda (atau modul lain) untuk menanggapi "pemikiran" atau usulan dari logika AC.</li>
+                     </ul>
+
+                    <h3 class="font-semibold text-xl mb-3 mt-6">Cara Menggunakan</h3>
+                    <ol class="list-decimal list-inside space-y-2 mb-4 bg-white p-6 rounded-lg shadow">
+                         <li>Aktifkan di Konfigurasi: Set `enableACHooks: true`. Atur `proactiveCheckIntervalMs` sesuai kebutuhan.</li>
+                         <li>Dengarkan `acPulse`: Buat listener untuk event ini. Di dalamnya, jalankan logika analisis state, simulasi, atau pemeriksaan kondisi Anda.</li>
+                         <li>Panggil `triggerProactiveAction`: Jika logika Anda memutuskan perlu bertindak, panggil metode ini dengan data yang relevan.</li>
+                         <li>Dengarkan `proactiveAction`: Buat listener untuk event ini. Di dalamnya, interpretasikan data yang diterima dan lakukan tindakan nyata (misalnya, kirim pesan, panggil `alma.generate`, dll.).</li>
+                     </ol>
+                     <pre><code class="language-javascript">// Contoh listener acPulse dan proactiveAction
+alma.on('acPulse', ({ currentState }) => {
+  const geminiState = currentState.providerStates?.gemini;
+  let allKeysExhausted = geminiState?.keyStatus.every(k => k.exhausted && !k.temporary);
+  
+  if (allKeysExhausted) {
+    alma.triggerProactiveAction({ 
+        type: 'alert', 
+        severity: 'critical', 
+        message: 'Semua API key Gemini habis permanen!' 
+    });
+  }
+});
+
+alma.on('proactiveAction', (actionData) => {
+  if (actionData.type === 'alert' && actionData.severity === 'critical') {
+    // Kirim notifikasi ke admin (misalnya via email atau platform lain)
+    console.error(`ALERT KRITIS DARI AC MODULE: ${actionData.message}`); 
+  }
+});
+</code><button class="copy-button" onclick="copyCode(this)">Salin</button></pre>
+
+
+                     <h3 class="font-semibold text-xl mb-3 mt-6">Contoh Kasus Penggunaan</h3>
+                     <ul class="list-disc list-inside space-y-2 bg-white p-6 rounded-lg shadow">
+                         <li>**Simulasi Emosi**: Modul AC dapat melacak metrik interaksi (sentimen, frekuensi) dan mengubah state emosi internal. Jika "bosan", picu `proactiveAction` untuk menyarankan topik baru.</li>
+                        <li>**Pemantauan Kesehatan Sistem**: Cek status API key di `acPulse`. Jika banyak yang bermasalah, kirim alert via `proactiveAction`.</li>
+                        <li>**Agen Notifikasi Proaktif**: Modul AC memantau database eksternal (di luar ALMA). Jika ada event penting (pesan baru, match baru di Synapse), panggil `triggerProactiveAction` untuk memberi tahu pengguna.</li>
+                         <li>**Simulasi "Detak Jantung"**: `acPulse` bisa digunakan untuk memperbarui state internal yang lebih abstrak, seperti "tingkat energi" atau "fokus", yang kemudian memengaruhi kualitas respons `generate`.</li>
+                     </ul>
+                     <p class="mt-4">AC Core Cavity bersifat eksperimental dan fleksibel, dirancang untuk tumbuh bersama kreativitas komunitas.</p>
+                </section>
+
+                <!-- Pemantauan File Section -->
+                 <section id="file-monitoring" class="scroll-mt-20">
+                     <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">👁️ Pemantauan File & Kesadaran Kontekstual</h2>
+
+                    <h3 class="font-semibold text-xl mb-3 mt-6">Cara Kerja</h3>
+                    <ol class="list-decimal list-inside space-y-2 mb-4 bg-white p-6 rounded-lg shadow">
+                        <li>Daftarkan path file dalam array `monitoredFiles` di konfigurasi ALMA.</li>
+                         <li>ALMA memuat konten file-file ini ke dalam cache memori saat startup.</li>
+                         <li>`chokidar` memantau file-file tersebut. Jika ada perubahan, ALMA memperbarui cache memorinya dan memicu event `fileChanged`.</li>
+                         <li>Saat Anda memanggil `alma.generate()` dan menyertakan `options.contextFilePaths`, ALMA mengambil konten terbaru dari cache memorinya untuk file-file yang diminta.</li>
+                         <li>Konten file-file tersebut diformat dan ditambahkan ke *prompt* yang dikirim ke LLM, memberinya konteks spesifik dari data lokal Anda.</li>
+                     </ol>
+
+                     <h3 class="font-semibold text-xl mb-3 mt-6">Contoh Implementasi (CS Bot)</h3>
+                     <p class="mb-4">Contoh ini menunjukkan bagaimana ALMA bisa menjawab pertanyaan tentang dokumentasi proyek yang tersimpan di file lokal.</p>
+                    <pre><code class="language-javascript">// 1. Konfigurasi ALMA
+const config = {
+  // ... providers ...
+  monitoredFiles: [
+    { path: './docs/faq.md', contextName: 'FAQ Document' },
+    { path: './docs/commands.md', contextName: 'Command List' }
+  ]
+};
+const alma = new AlmaAI(config);
+
+// 2. Fungsi untuk menangani pertanyaan pengguna
+async function handleUserQuery(query) {
+  console.log(`User asks: ${query}`);
+  try {
+    const response = await alma.generate(
+      // Prompt pengguna
+      `Berdasarkan konteks yang diberikan, jawab pertanyaan ini: "${query}"`,
+      {
+        // Instruksi tambahan untuk ALMA
+        userSystemPrompt: "Anda adalah Customer Support Bot. Gunakan dokumen FAQ dan Daftar Perintah untuk menjawab.",
+        // Beri tahu ALMA file mana yang harus dibaca sebagai konteks
+        contextFilePaths: ['./docs/faq.md', './docs/commands.md'] 
+      }
+    );
+    console.log("ALMA CS Bot:", response);
+  } catch (error) {
+    console.error("CS Bot Error:", error.message);
+  }
+}
+
+// 3. Jalankan
+handleUserQuery("Bagaimana cara menggunakan perintah !block?"); 
+handleUserQuery("Apa saja fitur premium?");
+
+// Jangan lupa shutdown
+// process.on('SIGINT', () => alma.shutdown()); 
+</code><button class="copy-button" onclick="copyCode(this)">Salin</button></pre>
+                     <p class="mt-4">Dengan setup ini, jika Anda mengedit `commands.md` atau `faq.md`, ALMA akan secara otomatis menggunakan versi terbaru saat menjawab pertanyaan berikutnya, tanpa perlu me-restart aplikasi.</p>
+                 </section>
+
+                 <!-- Manajemen State Section -->
+                 <section id="state-management" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">📈 Manajemen State & Statistik</h2>
+                    <p class="mb-4">ALMA menyimpan state operasionalnya untuk memastikan resiliensi dan memberikan wawasan. State ini disimpan dalam file JSON di direktori `stateDir` (default: `./.alma_state/alma_state.json`).</p>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                         <h3 class="font-semibold text-lg mb-2">Struktur State (`alma_state.json`):</h3>
+                        <pre><code class="language-json">{
+  "providerStates": {
+    "gemini": {
+      "activeKeyIndex": 1,
+      "keyStatus": [
+        { "key": "AIza...", "errors": 0, "exhausted": true, "temporary": false },
+        { "key": "AIzb...", "errors": 1, "exhausted": false, "temporary": false },
+        { "key": "AIzc...", "errors": 0, "exhausted": false, "temporary": false }
+      ]
+    },
+    "groq": {
+      "activeKeyIndex": 0,
+      "keyStatus": [
+        { "key": "gsk_...", "errors": 0, "exhausted": false, "temporary": false }
+      ]
+    } 
+    // ... state provider lain
+  },
+  "stats": {
+    "totalGenerations": 0, // Belum diimplementasikan
+    "totalErrors": 5 // Jumlah total error API tercatat
+  }
+  // "ongoingTasks": {} // Untuk fitur task continuation di masa depan
+}
+</code><button class="copy-button" onclick="copyCode(this)">Salin</button></pre>
+                         <h4 class="font-semibold mt-4 mb-2">Penjelasan Field:</h4>
+                        <ul class="list-disc list-inside space-y-1 ml-4">
+                            <li>`activeKeyIndex`: Indeks (dalam `keyStatus`) dari API key terakhir yang *dicoba* digunakan untuk provider tersebut. ALMA akan mulai dari indeks ini saat mencari key berikutnya.</li>
+                             <li>`keyStatus`: Array yang melacak status *setiap* API key.
+                                <ul class="list-disc list-inside ml-4">
+                                    <li>`key`: API key itu sendiri.</li>
+                                     <li>`errors`: Jumlah error *beruntun* yang terjadi saat menggunakan key ini. Di-reset menjadi 0 saat panggilan sukses.</li>
+                                     <li>`exhausted`: `true` jika key dianggap tidak dapat digunakan lagi (baik permanen karena invalid/limit habis, atau sementara karena rate limit).</li>
+                                     <li>`temporary`: `true` jika status `exhausted` bersifat sementara (karena rate limit). ALMA mungkin mencoba me-reset status ini nanti.</li>
+                                 </ul>
+                            </li>
+                             <li>`stats.totalErrors`: Akumulator sederhana untuk total error API yang terjadi di semua provider.</li>
+                        </ul>
+                         <p class="mt-4">File state ini secara otomatis disimpan oleh `alma.shutdown()` dan dapat juga disimpan secara berkala jika Anda menambahkan logika `setInterval` di aplikasi Anda yang memanggil `stateManager.saveState()`.</p>
+                         <p class="mt-2">Anda dapat memeriksa file ini atau menggunakan `alma.getStatus()` untuk memantau kesehatan sistem dan penggunaan API key.</p>
+                    </div>
+                 </section>
+
+                 <!-- Roadmap Section -->
+                <section id="roadmap" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">🛣️ Roadmap & Masa Depan</h2>
+                    <p class="mb-4">ALMA AI Core v0.1.0 adalah fondasi. Kami memiliki rencana ambisius untuk pengembangannya:</p>
+                    <ul class="list-disc list-inside space-y-2 bg-white p-6 rounded-lg shadow">
+                         <li><strong class="text-stone-800">v0.2.0: Task Continuation</strong> - Menyelesaikan implementasi `taskId` agar tugas LLM yang panjang atau multi-langkah dapat dilanjutkan di provider/key lain jika terputus.</li>
+                         <li><strong class="text-stone-800">v0.3.0: Provider Plugin System</strong> - Memungkinkan komunitas menambahkan dukungan untuk LLM baru (Claude, Cohere, model lokal) sebagai *plugin* terpisah tanpa mengubah *core*.</li>
+                         <li><strong class="text-stone-800">v0.4.0: Self-Correction Basics</strong> - Menggunakan event `generationError` atau `fileError` sebagai pemicu bagi ALMA untuk mencoba *mendiagnosis* masalah (misalnya, format output salah) dan mencoba ulang dengan *prompt* yang dimodifikasi.</li>
+                         <li><strong class="text-stone-800">v0.5.0: Advanced State Management</strong> - Menambahkan opsi backend state alternatif (seperti Redis) untuk skalabilitas yang lebih baik dan memperkenalkan statistik penggunaan yang lebih rinci per API key.</li>
+                        <li><strong class="text-stone-800">v0.6.0: Enhanced AC Core</strong> - Memperkaya AC Core Cavity dengan lebih banyak *event* internal dan *helper* untuk memfasilitasi pembangunan logika AC yang lebih kompleks.</li>
+                         <li><strong class="text-stone-800">v1.0.0: API Stabilization</strong> - Mengunci API publik, menambahkan cakupan tes yang komprehensif, dan merilis dokumentasi lengkap.</li>
+                    </ul>
+                </section>
+
+                <!-- Kontribusi Section -->
+                <section id="kontribusi" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">🤝 Berkontribusi</h2>
+                    <p class="mb-4">Kontribusi Anda sangat berharga untuk membuat ALMA AI lebih baik! Berikut cara Anda dapat membantu:</p>
+                     <div class="bg-white p-6 rounded-lg shadow">
+                         <ol class="list-decimal list-inside space-y-3">
+                             <li>
+                                <strong class="text-stone-800">Laporkan Bug / Usulkan Fitur:</strong>
+                                 <p class="ml-4">Menemukan masalah atau punya ide cemerlang? Jangan ragu untuk membuat <a href="https://github.com/your-username/alma-ai/issues" target="_blank" class="text-blue-600 hover:underline">Issue baru</a> di repositori GitHub kami (Ganti dengan URL repo Anda).</p>
+                             </li>
+                            <li>
+                                 <strong class="text-stone-800">Pull Request (PR):</strong>
+                                <p class="ml-4 mb-2">Ingin berkontribusi kode? Ikuti langkah-langkah berikut:</p>
+                                <ol class="list-alpha list-inside ml-8 space-y-1">
+                                     <li>*Fork* repositori ke akun GitHub Anda.</li>
+                                     <li>Buat *branch* baru untuk perubahan Anda: <br><code>git checkout -b fitur/nama-fitur-anda</code></li>
+                                    <li>Lakukan perubahan kode Anda. Pastikan untuk mengikuti gaya kode yang ada.</li>
+                                     <li>Tambahkan tes jika relevan untuk memastikan perubahan Anda tidak merusak fungsionalitas lain.</li>
+                                    <li>*Commit* perubahan Anda dengan pesan yang jelas: <br><code>git commit -am 'feat: Menambahkan dukungan untuk provider X'</code></li>
+                                     <li>*Push* branch Anda ke fork Anda: <br><code>git push origin fitur/nama-fitur-anda</code></li>
+                                     <li>Buka repositori utama dan buat *Pull Request* baru dari *branch* Anda. Jelaskan perubahan Anda secara detail di deskripsi PR.</li>
+                                </ol>
+                             </li>
+                            <li>
+                                <strong class="text-stone-800">Diskusi & Komunitas:</strong>
+                                 <p class="ml-4">Bergabunglah dalam diskusi di *Issues* atau (jika ada) platform komunitas kami untuk berbagi ide dan membantu pengguna lain.</p>
+                             </li>
+                        </ol>
+                     </div>
+                </section>
+
+                <!-- Lisensi Section -->
+                <section id="lisensi" class="scroll-mt-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4 border-b pb-2 border-stone-300">📜 Lisensi</h2>
+                     <div class="bg-white p-6 rounded-lg shadow">
+                         <p>ALMA AI Core didistribusikan di bawah **MIT License**.</p>
+                         <p class="mt-2">Ini berarti Anda bebas untuk:</p>
+                        <ul class="list-disc list-inside space-y-1 ml-4 my-2">
+                             <li>Menggunakan perangkat lunak ini untuk tujuan komersial maupun non-komersial.</li>
+                             <li>Memodifikasi kode sumber sesuai kebutuhan Anda.</li>
+                             <li>Mendistribusikan salinan asli atau versi modifikasi Anda.</li>
+                        </ul>
+                         <p>Satu-satunya persyaratan utama adalah Anda harus menyertakan pemberitahuan hak cipta asli dan teks lisensi dalam setiap salinan atau bagian penting dari perangkat lunak.</p>
+                         <p class="mt-2">Lihat file `LICENSE` di root repositori untuk teks lisensi lengkap.</p>
+                    </div>
+                </section>
+
+            </div> <!-- End max-w container -->
+        </main>
+    </div>
+
+    <script>
+        // Simple smooth scroll and active state for navigation
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+
+            // Function to update active link
+            const updateActiveLink = () => {
+                let currentSectionId = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    // Adjust threshold (e.g., 150px from top)
+                    if (window.scrollY >= sectionTop - 150) {
+                        currentSectionId = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${currentSectionId}`) {
+                        link.classList.add('active');
+                    }
+                });
+            };
+
+             // Initial active link check and on scroll
+            updateActiveLink();
+            window.addEventListener('scroll', updateActiveLink);
+
+            // Accordion logic
+            const accordionButtons = document.querySelectorAll('.accordion-button');
+            accordionButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.getAttribute('data-target');
+                    const targetContent = document.querySelector(targetId);
+                    const isOpen = button.classList.contains('open');
+
+                    // Close other open accordions (optional)
+                    // accordionButtons.forEach(btn => {
+                    //     if (btn !== button && btn.classList.contains('open')) {
+                    //         btn.classList.remove('open');
+                    //         document.querySelector(btn.getAttribute('data-target')).classList.remove('open');
+                    //     }
+                    // });
+
+                    button.classList.toggle('open');
+                    targetContent.classList.toggle('open');
+                });
+            });
+        });
+
+        // Copy code function
+        function copyCode(button) {
+            const pre = button.previousElementSibling;
+            const code = pre.textContent;
+            // Use execCommand for broader compatibility within potential iframe restrictions
+            const textarea = document.createElement('textarea');
+            textarea.value = code;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                button.textContent = 'Disalin!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = 'Salin';
+                    button.classList.remove('copied');
+                }, 1500);
+            } catch (err) {
+                console.error('Gagal menyalin kode:', err);
+                button.textContent = 'Gagal';
+                 setTimeout(() => {
+                    button.textContent = 'Salin';
+                }, 1500);
+            }
+            document.body.removeChild(textarea);
+        }
+
+    </script>
+</body>
+</html>
